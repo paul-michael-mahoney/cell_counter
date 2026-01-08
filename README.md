@@ -56,6 +56,9 @@ In `*_10_cells_overlay.png`:
 - Each **green dot** is the **center** of a detected cell candidate.
 - The **green circle** is the estimated blob size (approximate cell radius).
 
+There is also `*_08b_cell_likelihood.png`, which is the image the cell detector actually searches for blobs.
+If this image does not clearly highlight cells, the detector will miss them.
+
 The final per-run image `<image>_roi_on_original_cells.png` shows the ROI drawn on the original (unrotated) image with detected cells marked in **red**.
 
 ## Physical size (important)
@@ -73,6 +76,11 @@ If the scratch mask or cell counting looks off, try:
 - `--bg-radius` (illumination correction scale)
 - `--thr-window` / `--thr-k` (scratch segmentation)
 - `--log-sigma-min` / `--log-sigma-max` and `--blob-threshold-rel` (cell detection)
+
+For JPEG inputs specifically, these can help:
+- `--jpeg-denoise-h` (increase slightly to reduce block artifacts)
+- `--blackhat-radius` and `--likelihood-blend` (helps ring-like brightfield borders)
+- `--blob-overlap` (lower can reduce duplicate counts)
 
 Example:
 ```bash

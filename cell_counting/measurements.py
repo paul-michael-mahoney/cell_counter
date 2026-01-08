@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 
 from cell_counting.candidates import CellDetectionParams
-from cell_counting.cells import detect_cells_log
+from cell_counting.cells import detect_cells
 from cell_counting.io import save_u8, to_u8
 from cell_counting.preprocess import PreprocessParams, preprocess_image
 from cell_counting.scratch import ScratchSegmentationParams, estimate_wound_angle_deg, segment_wound
@@ -135,9 +135,7 @@ def analyze_wound_assay(
     side_px = max(2, side_px)
     x0, y0, x1, y1 = _square_roi_bounds(h, w, side_px)
 
-    # Cell detection uses inverted image (cells become brighter blobs)
-    inv = 1.0 - rot_img
-    detections = detect_cells_log(inv, (x0, y0, x1, y1), cells)
+    detections, cell_likelihood = detect_cells(rot_img, (x0, y0, x1, y1), cells)
 
     # Create an output image in ORIGINAL image space: ROI polygon + red detections
     base_bgr = cv2.cvtColor(gray_u8, cv2.COLOR_GRAY2BGR)
@@ -184,6 +182,8 @@ def analyze_wound_assay(
 
         cv2.imwrite(str(debug_outdir / f"{base}_07_rotated.png"), to_u8(rot_img))
         save_u8(debug_outdir / f"{base}_08_rotated_wound_mask.png", rot_wound.astype(np.uint8) * 255)
+
+        save_u8(debug_outdir / f"{base}_08b_cell_likelihood.png", to_u8(cell_likelihood))
 
         rot_bgr = cv2.cvtColor(to_u8(rot_img), cv2.COLOR_GRAY2BGR)
         width_overlay = draw_cross_sections(rot_bgr, xs, ymins, ymaxs, color_bgr=(255, 0, 0))

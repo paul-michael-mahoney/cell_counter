@@ -180,6 +180,37 @@ def build_parser() -> argparse.ArgumentParser:
         help="Minimum distance between detections in pixels (default: 8.0).",
     )
 
+    parser.add_argument(
+        "--jpeg-denoise-h",
+        type=int,
+        default=7,
+        help="Non-local means denoise strength for JPEG artifacts (0 disables; default: 7).",
+    )
+    parser.add_argument(
+        "--blackhat-radius",
+        type=int,
+        default=12,
+        help="Radius (px) for black-hat border enhancement in cell detection (0 disables; default: 12).",
+    )
+    parser.add_argument(
+        "--likelihood-blend",
+        type=float,
+        default=0.6,
+        help="Blend between border-enhancement and inverted intensity (0..1; default: 0.6).",
+    )
+    parser.add_argument(
+        "--cell-smooth-sigma",
+        type=float,
+        default=1.0,
+        help="Gaussian smoothing sigma (px) for cell likelihood (0 disables; default: 1.0).",
+    )
+    parser.add_argument(
+        "--blob-overlap",
+        type=float,
+        default=0.2,
+        help="Blob overlap threshold for suppressing duplicates (0..1; default: 0.2).",
+    )
+
     return parser
 
 
@@ -228,6 +259,11 @@ def main() -> int:
         log_num_sigma=args.log_num_sigma,
         blob_threshold_rel=args.blob_threshold_rel,
         min_distance_px=args.min_distance,
+        jpeg_denoise_h=args.jpeg_denoise_h,
+        blackhat_radius_px=args.blackhat_radius,
+        likelihood_blend=args.likelihood_blend,
+        cell_smooth_sigma_px=args.cell_smooth_sigma,
+        blob_overlap=args.blob_overlap,
     )
 
     result = analyze_wound_assay(
